@@ -1,6 +1,7 @@
 import os
 
 USER_FILE = "users.txt"
+HISTORY_FILE = "history.txt"
 
 # Create file if not exists
 if not os.path.exists(USER_FILE):
@@ -28,6 +29,24 @@ def update_credits(username, new_credits):
                 lines.append(line)
     with open(USER_FILE, "w") as f:
         f.writelines(lines)
+
+# Save booking history
+def save_booking(username, classname):
+    with open(HISTORY_FILE, "a") as f:
+        f.write(f"{username} booked {classname}\n")
+
+# View booking history
+def view_booking(username):
+    print("\n=== BOOKING HISTORY ===")
+    found = False
+    with open(HISTORY_FILE, "r") as f:
+        for line in f:
+            if line.startswith(username):
+                print(line.strip())
+                found = True
+    if not found:
+        print("No bookings yet.")
+
 
 # Signup function
 def signup():
@@ -74,29 +93,23 @@ def topup(username, credits):
         print("Please enter a valid number.")
     return credits
 
-
 # Class booking menu
 def class_menu(username, credits):
     while True:
-        print(f"\n=== CLASS MENU (User: {username}, Credits: {credits}) ===")
+        print(f"\n=== CLASS MENU (Credits: {credits}) ===")
         print("1. Yoga (2 credits)")
         print("2. Pilates (3 credits)")
         print("3. Dance (4 credits)")
-        print("4. Top-up Credits")  # <-- New Option
-        print("5. Logout")
+        print("4. Back to Main Menu")
         choice = input("Choose an option: ")
 
         if choice == "1":
-            cost = 2
+            cost, classname = 2, "Yoga"
         elif choice == "2":
-            cost = 3
+            cost, classname = 3, "Pilates"
         elif choice == "3":
-            cost = 4
+            cost, classname = 4, "Dance"
         elif choice == "4":
-            credits = topup(username, credits)  # <-- Call topup
-            continue
-        elif choice == "5":
-            print("Logging out...")
             break
         else:
             print("Invalid choice.")
@@ -106,13 +119,37 @@ def class_menu(username, credits):
             if credits >= cost:
                 credits -= cost
                 update_credits(username, credits)
-                print(f"Class booked! Remaining credits: {credits}")
+                save_booking(username, classname)
+                print(f"{classname} class booked! Remaining credits: {credits}")
             else:
                 print("Not enough credits!")
 
-   
+    return credits
 
-# Main program
+# Main Menu
+def main_menu(username, credits):
+    while True:
+        print(f"\n=== MAIN MENU (User: {username}, Credits: {credits}) ===")
+        print("1. Book a Class")
+        print("2. View Booking History")
+        print("3. Top-up Credits")
+        print("4. Logout")
+
+        choice = input("Choose an option: ")
+
+        if choice == "1":
+            credits = class_menu(username, credits)
+        elif choice == "2":
+            view_booking(username)
+        elif choice == "3":
+            credits = topup(username, credits)
+        elif choice == "4":
+            print("Logging out...")
+            break
+        else:
+            print("Invalid choice.")
+
+# Start program
 def main():
     while True:
         print("\n=== CLASS PASS SYSTEM ===")
@@ -126,7 +163,7 @@ def main():
         elif choice == "2":
             username, credits = login()
             if username:
-                class_menu(username, credits)
+                main_menu(username, credits)
         elif choice == "3":
             print("Goodbye!")
             break

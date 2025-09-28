@@ -62,6 +62,7 @@ def signup():
         f.write(f"{username} {password} {credits}\n")
 
     print(f"Signup successful! You have {credits} credits.")
+    main_menu(username, credits)
 
 # Login function
 def login():
